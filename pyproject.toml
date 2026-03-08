@@ -1,0 +1,32 @@
+[project]
+name = "Terra-Vault"
+version = "0.1.0"
+description = "Sistema de Gestión de Datasets Geoespaciales con Auditoría Cifrada"
+authors = [
+    {name = "LeoDev2p", email = "whoamy0608@gmail.com"}
+]
+
+dependencies = [
+    "argon2-cffi",
+    "cryptography",
+    "python-dotenv",
+    "rich",
+]
+
+[tool.ruff]
+# Configuración del Linter y Formateador
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+# Reglas que Ruff debe vigilar (E = Errores, F = Pyflakes, B = Bugbear)
+select = ["E", "F", "B", "I", "S", "N"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ruff.lint.pydocstyle]
+# Configuración para docstrings
+convention = "google"
