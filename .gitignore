@@ -1,12 +1,9 @@
-*.txt
-*.db
-*.sql
-prueba.py
 
-.env
+prueba.py
 .venv/
-,venv
+.venv
+.env
 __pycache__/
 storage/db/*.db
 storage/logs/*.log
-storage/raw_data/*
+
