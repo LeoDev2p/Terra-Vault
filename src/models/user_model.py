@@ -26,7 +26,7 @@ class UserModels(BaseModels):
     # ---------- update --------------
 
     def update(self, id_user, **kwargs):
-        ALLOWED_COLUMNS = {"username", "email", "password", "role", "status"}
+        ALLOWED_COLUMNS = {"username", "email", "password", "role", "status", "failed_attemps"}
 
         updates = {k: v for k, v in kwargs.items() if k in ALLOWED_COLUMNS}
 

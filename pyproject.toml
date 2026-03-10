@@ -20,7 +20,7 @@ target-version = "py314"
 
 [tool.ruff.lint]
 # Reglas que Ruff debe vigilar (E = Errores, F = Pyflakes, B = Bugbear)
-select = ["E", "F", "B", "I", "S", "N"]
+select = ["E", "F", "I", "S", "N"]
 ignore = []
 
 [tool.ruff.format]

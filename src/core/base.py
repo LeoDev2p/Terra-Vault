@@ -1,6 +1,7 @@
 import sqlite3
 
-from core.exception import (
+from core.setting import DB_PATH
+from src.core.exceptions import (
     CheckError,
     DatabaseLockedError,
     DatabaseSystemError,
@@ -10,22 +11,23 @@ from core.exception import (
     ProjectsError,
     UniqueError,
 )
-from core.setting import DB_PATH
 
 
 class BaseModels:
     def __init__(self, db_path=DB_PATH):
         self.db_path = db_path
 
-        #Creamos las talas al iniciar la aplicacion
+        # Creamos las talas al iniciar la aplicacion
         from src.models.create_tables import CreateTable
-        
-        if isinstance(self,CreateTable):
+
+        if isinstance(self, CreateTable):
             CreateTable().users()
             CreateTable().datasets()
             CreateTable().history()
 
-    def _execute_query(self, query, params=(), is_select=False, single=False, is_many=False):
+    def _execute_query(
+        self, query, params=(), is_select=False, single=False, is_many=False
+    ):
         try:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.cursor()
@@ -58,9 +60,11 @@ class BaseModels:
 
             raise DataIntegrityError(f"integrity error: {msg}")
 
-
         # -- insert select, delete, update
-        if isinstance(e, (sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.DatabaseError)):
+        if isinstance(
+            e,
+            (sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.DatabaseError),
+        ):
             if "database is locked" in msg:
                 # insert, delete, update
                 raise DatabaseLockedError(msg)

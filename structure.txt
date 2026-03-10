@@ -36,9 +36,24 @@ PROYECTO_ROOT/
     │   ├── auth_controller.py # Maneja el flujo entre la Vista de Login y el Auth Service.
     │   └── terra_controller.py# Maneja el flujo entre el Menú de Datos y el Data Service.
     │
-    ├── views/              # [CAPA DE INTERFAZ - Lo que el usuario ve]
-    │   ├── terminal_ui.py  # Banners ASCII Art e impresiones estéticas de menús.
-    │   └── reports_view.py # Formateo de los logs analizados para mostrarlos al admin.
+    ├── views/
+    |   │
+    |   ├── components/          # Elementos reutilizables (Banners ASCII, footers, loaders)
+    |   ├── forms/               # Inputs de datos (Formulario de login, de registro de .tif)
+    |   │
+    |   ├── auth/                # MÓDULO DE ACCESO (Iron-Log)
+    |   │   ├── auth_view.py    # Pantalla de entrada y solicitud de credenciales
+    |   │
+    |   ├── admin/               # MÓDULO ADMINISTRATIVO (Privilegiado)
+    |   │   ├── dashboard.py     # Menú principal de Admin
+    |   │   ├── user_mgmt.py     # Gestión de usuarios (Crear/Bloquear)
+    |   │   └── audit_viewer.py  # El visor de Logs cifrados analizados
+    |   │
+    |   └── user/                # MÓDULO OPERATIVO (Terra-Sync)
+    |       ├── catalog_view.py  # Vista de la tabla de Datasets (Rich Table)
+    |       ├── ingest_view.py   # Pantalla para subir nuevas imágenes
+    |       └── profile_view.py  # Datos del usuario actual (nombre, rol, última conexión)
+    |
     │
     └── utils/              # [CAPA DE HERRAMIENTAS - Ayudantes]
         ├── validators.py   # Regex para validar coordenadas GPS, fechas e IPs.

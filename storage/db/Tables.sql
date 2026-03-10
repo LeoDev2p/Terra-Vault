@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
 	password TEXT NOT NULL,
 	role TEXT NOT NULL CHECK(role IN ('admin', 'user')),
 	status INTEGER,
+	failed_attemps INTEGER NOTL NULL DEFAULT(0),
 	created TEXT DEFAULT(CURRENT_DATE)
 );
 

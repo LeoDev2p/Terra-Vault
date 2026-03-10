@@ -50,7 +50,7 @@ class DataNotFoundError(BussinesError):
 class UserNotFoundError(DataNotFoundError):
     pass
 
-# Autenticacion fallida
+# Autenticacion fallas
 class AuthError(BussinesError):
     pass
 
@@ -60,11 +60,25 @@ class InvalidPasswordError(AuthError):
 class InvalidEmailError(AuthError):
     pass
 
-class CreateHashError(AuthError):
+class HashError(AuthError):
     pass
 
-class HashInvalidError(AuthError):
+class CreateHashError(HashError):
     pass
 
-class VerifyMatchHashError(AuthError):
+class HashInvalidError(HashError):
+    pass
+
+class VerifyMatchHashError(HashError):
+    pass
+
+class EmailError(AuthError):
+    pass
+
+class PasswordError(AuthError):
+    pass
+
+# Datos requeridos
+
+class RequiredDataError(BussinesError):
     pass

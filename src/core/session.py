@@ -1,5 +1,10 @@
 class Session:
-    _data = {"user_id": None, "username": None, "role": None, "is_authenticated": False}
+    _data = {
+        "user_id": None, 
+        "username": None, 
+        "role": None, 
+        "is_authenticated": False
+    }
 
     @classmethod
     def start(cls, user_id, username, role):
