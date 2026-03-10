@@ -1,11 +1,5 @@
-
 class Session:
-    _data = {
-        "user_id": None,
-        "username": None,
-        "role": None,
-        "is_authenticated": False
-    }
+    _data = {"user_id": None, "username": None, "role": None, "is_authenticated": False}
 
     @classmethod
     def start(cls, user_id, username, role):
@@ -13,14 +7,14 @@ class Session:
         cls._data["username"] = username
         cls._data["role"] = role
         cls._data["is_authenticated"] = True
-    
+
     @classmethod
     def end(cls):
         cls._data["user_id"] = None
         cls._data["username"] = None
         cls._data["role"] = None
         cls._data["is_authenticated"] = False
-    
+
     @classmethod
     def get_user_id(cls):
         return cls._data["user_id"]
