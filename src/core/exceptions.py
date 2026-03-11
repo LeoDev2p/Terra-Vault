@@ -82,3 +82,10 @@ class PasswordError(AuthError):
 
 class RequiredDataError(BussinesError):
     pass
+
+# Error de seguridad
+class SecuritySystemError(BussinesError):
+    pass
+
+class DecryptInvalidTokenError(SecuritySystemError):
+    pass

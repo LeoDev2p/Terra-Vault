@@ -1,24 +1,25 @@
-from src.core.base import BaseModels
+from .base import BaseModels
 
 
 class CreateTable(BaseModels):
-    def users(self):
-        query = """"
-        C   REATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY key AUTOINCREMENT,
+    def _users(self):
+        query = """
+            CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT NOT NULL,
             email TEXT NOT NULL UNIQUE,
             password TEXT NOT NULL,
-            role TEXT NOT NULL CHECK(role IN ('Admin', 'User')),
-            status INTEGER,
+            role TEXT NOT NULL CHECK(role IN ('admin', 'user')),
+            status INTEGER NOT NULL DEFAULT(0),
+            failed_attempts INTEGER NOT NULL DEFAULT(0),
             created TEXT DEFAULT(CURRENT_DATE)
         );
         """
 
         self._execute_query(query)
 
-    def datasets(self):
-        query = """"
+    def _datasets(self):
+        query = """
             CREATE TABLE IF NOT EXISTS datasets (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             path TEXT NOT NULL,
@@ -39,8 +40,8 @@ class CreateTable(BaseModels):
 
         self._execute_query(query)
 
-    def history(self):
-        query = """""
+    def _history(self):
+        query = """
             CREATE TABLE IF NOT EXISTS history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             path TEXT NOT NULL,
@@ -60,3 +61,8 @@ class CreateTable(BaseModels):
         """
 
         self._execute_query(query)
+    
+    def create_all_tables(self):
+        self._users()
+        self._datasets()
+        self._history()

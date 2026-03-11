@@ -3,16 +3,18 @@ import re
 from functools import wraps
 from typing import Any
 
-from core.exceptions import EmailError, PasswordError
+from src.core.exceptions import EmailError, PasswordError
 
 
 def validation_email(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
-        if args:
-            email = args[1] if len(args) > 1 else args[0]
+        data = args[1] if len(args) > 1 else kwargs.get("email") or kwargs.get("params")
+
+        if isinstance(data, dict):
+            email = data.get("email")
         else:
-            email = kwargs.get("email")
+            email = data
             
         patron = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
         if not email:
@@ -29,11 +31,11 @@ def validation_email(func):
 def validation_password(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
-        if args:
-            password = args[1] if len(args) > 1 else args[0]
+        if isinstance(args[1], dict):
+            password = args[1].get("password")
         else:
-            password = kwargs.get("password")
-
+            password = args[2]
+        
         patron = (
             r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$"
         )

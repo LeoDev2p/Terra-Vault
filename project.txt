@@ -90,5 +90,24 @@ lo que dire que es este proyecto
   USER (Operador):
   - Solo puede Ingestar (subir) imágenes satelitales.
   - Puede ver el catálogo de datasets.
+  - profile
 
 
+
+------------------------------------------------------------------------------
+
+1. Módulo ADMIN (Privilegiado)
+Estos archivos solo se ejecutan si el user.role == 'admin'.
+user_mgmt.py: Aquí programas la interfaz para Registrar nuevos usuarios (inputs para nombre, rol y contraseña).
+audit_viewer.py: Aquí diseñas la tabla de Rich que muestra los logs descifrados del Analizador de Logs.
+dashboard.py: Es el menú que tiene las opciones exclusivas: "1. Gestionar Usuarios", "2. Ver Auditoría", "3. Rollback de Datasets".
+
+2. Módulo USER (Operador)
+Estas son las funciones básicas que también puede ver el Admin, pero son las únicas para el Operador.
+ingest_view.py: El formulario para Ingestar (subir) la imagen .tif y capturar sus metadatos.
+catalog_view.py: La tabla donde se Ve el catálogo de datasets registrados.
+profile_view.py: Muestra los datos del usuario logueado (Nombre, Rol y su última conexión).
+
+3. ¿Dónde queda el Rollback y la Edición?
+Como el Admin es el único que puede editar y hacer rollback, estas vistas deberían estar dentro de la carpeta admin/:
+Podrías tener un archivo dataset_mgmt.py en admin/ donde el Admin elige un dataset del catálogo y le aparece la opción de "Editar" o "Restaurar Versión Anterior".

@@ -1,4 +1,4 @@
-from src.core.base import BaseModels
+from src.models.base import BaseModels
 
 
 class UserModels(BaseModels):
@@ -17,8 +17,8 @@ class UserModels(BaseModels):
 
     def insert(self, params: tuple):
         query = """
-            INSERT INTO users (username, email, passsword, role, status)
-            VALUES (?, ?, ?, ?, ?);
+            INSERT INTO users (username, email, password, role)
+            VALUES (?, ?, ?, ?);
         """
 
         self._execute_query(query, params)
@@ -26,11 +26,18 @@ class UserModels(BaseModels):
     # ---------- update --------------
 
     def update(self, id_user, **kwargs):
-        ALLOWED_COLUMNS = {"username", "email", "password", "role", "status", "failed_attemps"}
+        ALLOWED_COLUMNS = {
+            "username",
+            "email",
+            "password",
+            "role",
+            "status",
+            "failed_attemps",
+        }
 
         updates = {k: v for k, v in kwargs.items() if k in ALLOWED_COLUMNS}
 
-        set_query = ", ".join([f"{k} = ?" for k in kwargs.keys()])
+        set_query = ", ".join([f"{k} = ?" for k in updates.keys()])
 
         params = [v for v in updates.values()]
         params.append(id_user)
