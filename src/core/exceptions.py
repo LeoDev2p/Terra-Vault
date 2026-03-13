@@ -87,5 +87,16 @@ class RequiredDataError(BussinesError):
 class SecuritySystemError(BussinesError):
     pass
 
-class DecryptInvalidTokenError(SecuritySystemError):
+class DecryptionSystemError(SecuritySystemError):
+    pass
+
+class EncryptionSystemError(SecuritySystemError):
+    pass
+
+# Erro de cifrado de logging
+class InternalLoggingError(BussinesError):
+    pass
+
+# Cuenta bloqueada
+class UserBlockedError(BussinesError):
     pass

@@ -13,6 +13,7 @@ from src.core.exceptions import (
 )
 from src.core.session import Session
 from src.utils.helpers import ViewHelper
+from src.views.cli.admin.admin_dashboard import DashboardAdmin
 from src.views.cli.components.auth_menu import AuthMenus
 from src.views.cli.components.display import BaseDisplay, DisplayViews
 from src.views.cli.forms.auth import AuthForms
@@ -24,6 +25,7 @@ console = Console()
 class AuthViews:
     def __init__(self, controller):
         self.controller = controller
+        self.admin = DashboardAdmin(controller)
 
     def run(self):
         while True:
@@ -45,7 +47,7 @@ class AuthViews:
                                 Session.get_role() == "admin"
                                 and Session.is_authenticated() is True
                             ):
-                                BaseDisplay.show_message("Welcome, admin!")
+                                self.admin.run()
                             else:
                                 BaseDisplay.show_message("Welcome, user!")
 
@@ -63,9 +65,9 @@ class AuthViews:
                         ModelsError,
                     ) as e:
                         BaseDisplay.show_error(str(e))
-                    
+
                     if BaseForms.ask_forms() == "Y":
-                        continue 
+                        continue
                 case 2:
                     data = AuthForms.register()
                     try:
@@ -81,12 +83,12 @@ class AuthViews:
                         UserExistsError,
                         HashError,
                         ModelsError,
-                        BussinesError
+                        BussinesError,
                     ) as e:
                         BaseDisplay.show_error(str(e))
-                    
+
                     if BaseForms.ask_forms() == "Y":
-                        continue 
+                        continue
                 case 3:
                     break
                 case _:

@@ -1,8 +1,4 @@
-from src.core.exceptions import (
-    BussinesError,
-    DecryptInvalidTokenError,
-    RequiredDataError,
-)
+from src.core.exceptions import RequiredDataError
 from src.utils.validators import (
     validation_data_empty,
     validation_email,
@@ -20,12 +16,7 @@ class AuthController:
         if not validation_data_empty((email, password)):
             raise RequiredDataError("Se requiren todos los datos")
 
-        try:
-            return self.service.login(email, password)
-        except DecryptInvalidTokenError as e:
-            raise BussinesError(
-                "An error occurred during the login process. Contact support."
-            )
+        return self.service.login(email, password)
 
     @validation_email
     @validation_password
@@ -34,12 +25,7 @@ class AuthController:
         if not validation_data_empty(params.values()):
             raise RequiredDataError("Se require todos los datos")
 
-        try:
-            return self.service.register(params)
-        except DecryptInvalidTokenError as e:
-            raise BussinesError(
-                "An error occurred during the registration process. Contact support."
-            )
+        return self.service.register(params)
 
     def logout(self):
         self.service.logout()

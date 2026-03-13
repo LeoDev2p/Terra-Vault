@@ -32,7 +32,8 @@ class UserModels(BaseModels):
             "password",
             "role",
             "status",
-            "failed_attemps",
+            "failed_attempts",
+            "last_failed_attempt"
         }
 
         updates = {k: v for k, v in kwargs.items() if k in ALLOWED_COLUMNS}

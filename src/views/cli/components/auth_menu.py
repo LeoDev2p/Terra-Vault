@@ -10,8 +10,10 @@ class AuthMenus:
 
     @staticmethod
     def menu():
-        console.print("""
+        console.print(
+            """
             [bold sky_blue3]────────────── AUTHENTICATION ──────────────[/bold sky_blue3]
 
             [bold sky_blue3][1][/bold sky_blue3] Login      [bold sky_blue3][2][/bold sky_blue3] Register      [bold grey50][3] Back[/bold grey50]
-        """)
+        """
+        )

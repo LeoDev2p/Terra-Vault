@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 # env
 load_dotenv(ROOT / ".env.example")
 
-SECREET_KEY_LOGS = os.getenv("SECREET_KEY_LOGS")
+# master key  cipher logs
+MASTER_KEY_LOGS = os.getenv("MASTER_KEY_LOGS")
 
 # path file database
 DB_PATH = ROOT / os.getenv("DB_PATH")
@@ -24,6 +25,3 @@ PH = PasswordHasher(
     salt_len=16,
     encoding="utf-8",
 )
-
-# Fernet salt
-SALT_FERNET = os.getenv("SALT_LOGS")

@@ -4,9 +4,8 @@ from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-from src.core.exceptions import DecryptInvalidTokenError
-from src.core.session import Session
-from src.core.setting import SALT_FERNET
+from src.core.exceptions import DecryptionSystemError, EncryptionSystemError
+from src.core.setting import MASTER_KEY_LOGS
 
 
 class CipherManager:
@@ -15,7 +14,7 @@ class CipherManager:
         kdf = PBKDF2HMAC(
             algorithm=hashes.SHA256(),
             length=32,
-            salt=base64.b64decode(SALT_FERNET),
+            salt=base64.b64decode(MASTER_KEY_LOGS),
             iterations=600000,
         )
 
@@ -24,25 +23,25 @@ class CipherManager:
         return base64.urlsafe_b64encode(key)
 
     @staticmethod
-    def encrypted(data: str, password: str = Session.get_password()) -> str:
+    def encrypted(data: str) -> str:
         try:
-            key = CipherManager._derive_key(password)
-            f = Fernet(key)
+            # key = CipherManager._derive_key(password)
+            f = Fernet(MASTER_KEY_LOGS)
 
             if isinstance(data, int):
                 data = str(data)
 
             return f.encrypt(data.encode("utf-8")).decode("utf-8")
         except TypeError as e:
-            raise e
+            raise EncryptionSystemError(str(e))
 
     @staticmethod
-    def decrypted(data: bytes | str, password: str = Session.get_password()):
+    def decrypted(data: bytes | str) -> str:
         try:
-            key = CipherManager._derive_key(password)
-            f = Fernet(key)
+            # key = CipherManager._derive_key(password)
+            f = Fernet(MASTER_KEY_LOGS)
 
             decrypted = f.decrypt(data).decode("utf-8")
             return int(decrypted) if decrypted.isdigit() else decrypted
         except (InvalidToken, TypeError) as e:
-            raise DecryptInvalidTokenError(str(e))
+            raise DecryptionSystemError(str(e))

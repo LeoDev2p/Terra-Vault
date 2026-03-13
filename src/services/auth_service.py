@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from argon2.exceptions import (
     HashingError,
     InvalidHashError,
@@ -6,16 +8,15 @@ from argon2.exceptions import (
 )
 
 from src.core.exceptions import (
-    BussinesError,
     CreateHashError,
     DatabaseLockedError,
     DatabaseSystemError,
-    DecryptInvalidTokenError,
+    EncryptionSystemError,
     HashError,
     HashInvalidError,
     InvalidPasswordError,
     ModelsError,
-    SecuritySystemError,
+    UserBlockedError,
     UserExistsError,
     UserNotFoundError,
     VerifyMatchHashError,
@@ -56,58 +57,112 @@ class AuthService:
 
     def login(self, email: str, password: str) -> bool:
         email = TextHelper.normalize(email)
+        now = datetime.now()
+
         try:
-            try:
-                try:
-                    user = self.model.exists_user(email)
-                except DatabaseSystemError as e:
-                    self.log_error.error(str(e))
-                    raise ModelsError(
-                        "Technical error in the data server. Contact support."
+            # Buscamos al usuario
+            user = self.model.exists_user(email)
+            if not user:
+                raise UserNotFoundError("No user found with this email.")
+
+            (
+                user_id,
+                username,
+                _,
+                password_hash,
+                role,
+                _,
+                failed_attempts,
+                last_failed_attempt,
+                _,
+            ) = user
+
+            # Verificamos el bloqueo
+            if failed_attempts >= 3 and last_failed_attempt:
+                if isinstance(last_failed_attempt, str):
+                    print(f"[DEUBG] veriificacion {last_failed_attempt}")
+                    last_failed_attempt = datetime.strptime(
+                        last_failed_attempt, "%Y-%m-%d %H:%M:%S"
                     )
 
-                if not user:
-                    raise UserNotFoundError("No user found with this email.")
+                unlock_time = last_failed_attempt + timedelta(minutes=10)
 
-                user_id, username, _, password_hash, role, _, failed_attemps, _ = user
+                if now < unlock_time:
+                    diff = unlock_time - now
+                    minutes = int(diff.total_seconds() // 60)
+                    msg_err = f"Account blocked. Please try again in {minutes} minutes."
+                    self.log_error.warning(f"Blocked user {user_id} tried to login.")
+                    raise UserBlockedError(msg_err)
+                else:
+                    # El tiempo ya pasó, reseteamos para permitir el intento actual
+                    try:
+                        self.model.update(user_id, failed_attempts=0)
+                        failed_attempts = 0
+                    except (DatabaseLockedError, DatabaseSystemError) as e:
+                        self.log_error.error(f"Error resetting attempts: {str(e)}")
 
-                if not self.hash.verify_password(password_hash, password):
-                    if failed_attemps < 3:
-                        self.model.update(user[0], failed_attemps=(failed_attemps + 1))
-                        raise InvalidPasswordError(
-                            f"Incorrect password, intento {failed_attemps + 1}."
+            # Verificamos conraseña
+            try:
+                if self.hash.verify_password(password_hash, password):
+                    Session.start(user_id, username, password, role)
+
+                    try:
+                        # Resetear status e intentos
+                        self.model.update(
+                            user_id,
+                            status=1,
+                            failed_attempts=0,
+                            last_failed_attempt=None,
                         )
-                    raise BussinesError("Terra-Vaul blocked")
 
-                Session.start(user_id, username, password, role)
+                        # Log Auditoría Cifrado
+                        msg = CipherManager.encrypted(
+                            f"User {user_id} successfully logged in"
+                        )
+                        self.log_audit_security.info(msg)
+                    except (DatabaseLockedError, DatabaseSystemError) as e:
+                        self.log_error.error(f"DB Update error on success: {str(e)}")
+                    except EncryptionSystemError as e:
+                        self.log_error.error(f"Encryption error: {str(e)}")
 
-                self.model.update(Session.get_user_id(), status=1)
-            except (DatabaseLockedError, DatabaseSystemError) as e:
-                self.log_error.error(str(e))
-                raise ModelsError(
-                    "Technical error in the data server. Contact support."
+                    return True
+
+            except (HashInvalidError, VerifyMatchHashError, HashError) as e:
+                # LOGIN FALLIDO (Contraseña incorrecta)
+                new_attempts = failed_attempts + 1
+
+                try:
+                    # Actualizar intentos y hora del último fallo
+                    self.model.update(
+                        user_id,
+                        failed_attempts=new_attempts,
+                        last_failed_attempt=now.strftime("%Y-%m-%d %H:%M:%S"),
+                    )
+
+                    # Log Auditoría del Fallo (Cifrado del error amigable)
+                    msg_log = CipherManager.encrypted(
+                        f"Failed login attempt {new_attempts} for user {user_id}"
+                    )
+                    self.log_audit_security.warning(msg_log)
+                except (DatabaseLockedError, DatabaseSystemError) as db_e:
+                    self.log_error.error(
+                        f"Critical DB error updating attempts: {str(db_e)}"
+                    )
+                except EncryptionSystemError as enc_e:
+                    self.log_error.error(f"Encryption error: {str(enc_e)}")
+
+                if new_attempts >= 3:
+                    raise UserBlockedError(
+                        "Account blocked for 10 minutes due to multiple failed attempts."
+                    )
+
+                raise InvalidPasswordError(
+                    f"Incorrect password. Attempt {new_attempts}/3."
                 )
-        except (HashInvalidError, VerifyMatchHashError, HashError) as e:
-            try:
-                msg = CipherManager.encrypted(str(e))
-                self.log_audit_security.warning(msg)
-                raise e 
-            except DecryptInvalidTokenError as decrypt_error:
-                self.log_error.error(f"Encryption error: {str(decrypt_error)}")
 
-                raise SecuritySystemError("Error crítico de seguridad en auditoría.")
-
-        else:
-            try:
-                msg = CipherManager.encrypted(
-                    f"Usuario {user_id} logueado con éxito", password
-                )
-                self.log_audit_security.info(msg)
-            except DecryptInvalidTokenError as e:
-                self.log_error.error(f"Encryption error: {str(e)}")
-                raise SecuritySystemError("No se pudo asegurar la sesión. Contacte soporte.")
-
-        return True
+        except (DatabaseLockedError, DatabaseSystemError) as e:
+            self.log_error.error(f"General Database Error: {str(e)}")
+            raise ModelsError("Technical error in the data server. Contact support.")
 
     def register(self, params: dict) -> bool:
         """username, email, passsword"""
@@ -134,34 +189,34 @@ class AuthService:
                 )
         except CreateHashError as e:
             try:
-                msg = CipherManager.encrypted(str(e), password)
+                msg = CipherManager.encrypted(str(e))
                 self.log_audit_security(msg)
                 raise e
-            except DecryptInvalidTokenError as decrypt_error:
+            except EncryptionSystemError as decrypt_error:
                 self.log_error.error(f"Encryption error: {str(decrypt_error)}")
-                raise SecuritySystemError("Critical security error in audit.")
 
         else:
             try:
-                msg = CipherManager.encrypted("Register user successfully", password)
+                msg = CipherManager.encrypted("Register user successfully")
                 self.log_audit_security.info(msg)
                 return True
-            except DecryptInvalidTokenError as e:
+            except EncryptionSystemError as e:
                 self.log_error.error(f"Encryption error: {str(e)}")
-                raise SecuritySystemError("Critical security error in audit.")
 
     def logout(self):
         try:
             self.model.update(Session.get_user_id(), {"status": 0})
 
             try:
-                msg = CipherManager.encrypted(f"User {Session.get_user_id()} logged out.")
+                msg = CipherManager.encrypted(
+                    f"User {Session.get_user_id()} logged out."
+                )
                 self.log_audit_security.info(msg)
-                
-                Session.end()
-            except DecryptInvalidTokenError as e:
+            except EncryptionSystemError as e:
                 self.log_error.error(f"Encryption error: {str(e)}")
-                raise SecuritySystemError("Critical security error in audit.")
+
+            Session.end()
+
         except (DatabaseLockedError, DatabaseSystemError) as e:
             self.log_error.error(str(e))
             raise ModelsError("Technical error in the data server. Contact support.")

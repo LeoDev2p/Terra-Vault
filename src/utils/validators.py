@@ -37,7 +37,7 @@ def validation_password(func):
             password = args[2]
         
         patron = (
-            r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$"
+            r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*/#?&])[A-Za-z\d@$!%*/#?&]{8,}$"
         )
         if not password:
             raise PasswordError("Password is required")
