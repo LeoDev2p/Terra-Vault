@@ -41,3 +41,31 @@ class ViewHelper:
         ):
             time.sleep(0.01)  # Faster for better UX during tests
         print("\n")
+
+    @staticmethod
+    def length_text_collection(data) -> list | int:
+        """Calculate the length of the text in a collection.
+
+        Args:
+            data (tuple | list | dict): Collection of data.
+
+        Returns:
+            list | int: Length of the text in the collection.
+        """
+        if not data:
+            return 0
+
+        if isinstance(data, (list, tuple)):
+            if len(data) == 0:
+                return []
+
+            if isinstance(data[0], (list, tuple)):
+                return [max(len(str(row[idx])) for row in data if idx < len(row)) for idx in range(len(data[0]))]
+
+            if isinstance(data[0], dict):
+                keys = list(data[0].keys())
+                return [max(len(str(row.get(k, ""))) for row in data) for k in keys]
+
+            return [len(str(x)) for x in data]
+
+        return len(str(data))

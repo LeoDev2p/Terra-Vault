@@ -12,7 +12,7 @@ def get_logger(type_log, name):
         logger.setLevel(logging.INFO)
 
         formatter = logging.Formatter(
-            fmt="%(asctime)s - %(module)s.%(name)s - %(levelname)s - %(message)s",
+            fmt="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
             datefmt="%Y-%m-%d %H:%M:%S",
         )
 

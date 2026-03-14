@@ -190,7 +190,7 @@ class AuthService:
         except CreateHashError as e:
             try:
                 msg = CipherManager.encrypted(str(e))
-                self.log_audit_security(msg)
+                self.log_audit_security.warning(msg)
                 raise e
             except EncryptionSystemError as decrypt_error:
                 self.log_error.error(f"Encryption error: {str(decrypt_error)}")

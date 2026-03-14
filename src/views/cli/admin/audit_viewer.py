@@ -12,20 +12,26 @@ class LogAnalizers:
         while True:
             ViewHelper.clear_screen()
             DisplayViews.banner()
-            MenuAdminViews.menu_datasets_mgmt()
+            MenuAdminViews.menu_log_analizer()
 
             option = BaseForms.option_forms()
+            BaseDisplay.show_message("\n")
 
             match option:
                 case 1:
-                    pass
+                    BaseDisplay.show_message("Search by log type (Optional)")
+                    BaseDisplay.show_message("[1]. INFO    [2]. WARNING    [3]. CRITICAL   [Enter] Omitir")
+
+                    search = BaseForms.search_forms("Search logs")
+                    data = self.controller.audit.get_log_history(search)
+                    if not data:
+                        BaseDisplay.show_message("Logs not found or empty")
+                
+                    DisplayViews.show_table(data)
+                    if BaseForms.ask_forms() == "Y":
+                        continue
+
                 case 2:
-                    pass
-                case 3:
-                    pass
-                case 4:
-                    pass
-                case 5:
                     break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")

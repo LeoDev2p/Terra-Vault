@@ -39,7 +39,7 @@ class AuthViews:
                 case 1:
                     email, password = AuthForms.login()
                     try:
-                        if self.controller.login(email, password):
+                        if self.controller.auth.login(email, password):
                             ViewHelper.progress_bar()
                             BaseDisplay.show_message("Login successful!")
 
@@ -66,12 +66,12 @@ class AuthViews:
                     ) as e:
                         BaseDisplay.show_error(str(e))
 
-                    if BaseForms.ask_forms() == "Y":
-                        continue
+                        if BaseForms.ask_forms() == "Y":
+                            continue
                 case 2:
                     data = AuthForms.register()
                     try:
-                        if self.controller.register(data):
+                        if self.controller.auth.register(data):
                             BaseDisplay.show_message("Registration successful!")
                         else:
                             BaseDisplay.show_error(

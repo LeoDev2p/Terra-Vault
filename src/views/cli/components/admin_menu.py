@@ -33,11 +33,8 @@ class MenuAdminViews:
         console.print("\n")
         margin = " " * 10
         console.print(f"{margin}[bold sky_blue3]────────────── LOGS ANALIZER ──────────────[/bold sky_blue3]")
-        console.print(f"{margin}[bold sky_blue3][1][/bold sky_blue3] View all logs")
-        console.print(f"{margin}[bold sky_blue3][2][/bold sky_blue3] View critical logs")
-        console.print(f"{margin}[bold sky_blue3][3][/bold sky_blue3] View warning logs")
-        console.print(f"{margin}[bold sky_blue3][4][/bold sky_blue3] View info logs")
-        console.print(f"{margin}[bold grey50][5] Back[/bold grey50]")
+        console.print(f"{margin}[bold sky_blue3][1][/bold sky_blue3] History logs")
+        console.print(f"{margin}[bold grey50][2] Back[/bold grey50]")
         console.print("\n")
 
     @staticmethod
