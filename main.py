@@ -6,6 +6,9 @@ from src.views.cli.auth.auth_view import AuthViews
 from src.services.audit_service import AuditService
 from src.controllers.audit_contoller import AuditController
 from src.controllers.bundle import BundleController
+from src.controllers.terra_controller import TerraController
+from src.models.dataset_models import DatasetsModels
+from src.services.terra_service import TerraService
 
 class Main:
     def __init__(self, view):
@@ -18,14 +21,20 @@ class Main:
 if __name__ == "__main__":
     # models
     user_model = UserModels()
+    datasets_models = DatasetsModels()
 
     # services
     hash_service = HashService()
     auth_service = AuthService(model=user_model, hash=hash_service)
     audit_service = AuditService()
+    terra_service = TerraService(models=datasets_models)
 
     # controllers
-    controller = BundleController(auth=AuthController(auth_service), audit=AuditController(audit_service))
+    controller = BundleController(
+        auth=AuthController(auth_service), 
+        audit=AuditController(audit_service),
+        terra=TerraController(service=terra_service)
+    )
 
     # views
     auth_view = AuthViews(controller)

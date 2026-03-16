@@ -70,7 +70,6 @@ class BaseModels:
                 raise DatabaseLockedError(msg)
                 # raise DatabaseLockedError("The file is busy, try again in a moment.")
 
-            # Para todo lo demás (tablas, columnas, sintaxis, bindings)
             raise DatabaseSystemError(msg)
             # ModelsError("Technical error in the data server. Contact support.")
 
