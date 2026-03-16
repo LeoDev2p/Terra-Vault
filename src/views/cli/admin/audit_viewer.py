@@ -19,11 +19,28 @@ class LogAnalizers:
 
             match option:
                 case 1:
-                    BaseDisplay.show_message("Search by log type (Optional)")
+                    BaseDisplay.show_message("Search by log type (Optional) or id log (optional) or date (optional)")
+                    BaseDisplay.show_message("\nEj: 'INFO', 'WARNING', 'CRITICAL'")
+                    BaseDisplay.show_message("Ej: id log -> '1'")
+                    BaseDisplay.show_message("Ej: year-Month-day  -> '2026-06' or '2026-24' or '2026-06-24'\n")
                     BaseDisplay.show_message("[1]. INFO    [2]. WARNING    [3]. CRITICAL   [Enter] Omitir")
 
                     search = BaseForms.search_forms("Search logs")
-                    data = self.controller.audit.get_log_history(search)
+                    try:
+                        data = self.controller.audit.get_log_history(search)
+                    except KeyError as e:
+                        BaseDisplay.show_error(f"\nKey exceeded, range between 1 and 3")
+                        BaseDisplay.show_message("If it's a date, first the year -> 2026-xx-xx")
+
+                        if BaseForms.ask_forms() == "Y":
+                            continue
+
+                    except FileNotFoundError as e:
+                        BaseDisplay.show_error(f"File not found: {e}")
+
+                        if BaseForms.ask_forms() == "Y":
+                            continue
+
                     if not data:
                         BaseDisplay.show_message("Logs not found or empty")
                 

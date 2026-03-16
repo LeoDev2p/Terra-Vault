@@ -63,7 +63,7 @@ class MenuAdminViews:
     def menu_datasets_rollback():
         console.print("\n")
         margin = " " * 10
-        console.print(f"{margin}[bold sky_blue3]────────────── DATATSETS MANAGEMENT ──────────────[/bold sky_blue3]")
+        console.print(f"{margin}[bold sky_blue3]────────────── DATATSETS HISTORY ──────────────[/bold sky_blue3]")
         console.print(f"{margin}[bold sky_blue3][1][/bold sky_blue3] List change history")
         console.print(f"{margin}[bold sky_blue3][2][/bold sky_blue3] Restore a dataset")
         console.print(f"{margin}[bold grey50][3] Back[/bold grey50]")

@@ -40,7 +40,7 @@ class DisplayViews:
 
         first_item = data[0]
 
-        # --- 1. DETERMINAR HEADERS Y FILAS ---
+        # --- DETERMINAR HEADERS Y FILAS ---
         if isinstance(first_item, dict):
             if headers is None:
                 headers = list(first_item.keys())
@@ -54,7 +54,7 @@ class DisplayViews:
                 headers = ["Value"]
             rows = [[str(item)] for item in data]
 
-        # --- 2. CÁLCULO DE ANCHOS ---
+        # --- CÁLCULO DE ANCHOS ---
         terminal_width = console.width
         try:
             len_data = ViewHelper.length_text_collection(rows)
@@ -77,7 +77,7 @@ class DisplayViews:
         border_c = "[grey50]"
         reset_c = "[/grey50]"
 
-        # --- 3. RENDERIZADO ---
+        # --- RENDERIZADO ---
 
         # Título
         console.print(
@@ -94,7 +94,7 @@ class DisplayViews:
         console.print(header_row)
         console.print(f"{border_c}+" + "-" * (sum_length - 2) + f"+{reset_c}")
 
-        # --- 4. FILAS CON WRAP MANUAL ---
+        # --- FILAS CON WRAP MANUAL ---
         for row in rows:
             # partir cada celda en líneas según su ancho calculado
             cells_lines = []
@@ -135,12 +135,7 @@ class DisplayViews:
 
         # Línea final
         console.print(f"{border_c}+" + "-" * (sum_length - 2) + f"+{reset_c}")
-
-
-
-
-
-        
+    
 """
 [ SISTEMA INICIADO ]
 Cargando Motores...

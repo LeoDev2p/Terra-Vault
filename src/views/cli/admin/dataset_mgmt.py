@@ -3,6 +3,7 @@ from src.utils.helpers import ViewHelper
 from src.views.cli.components.admin_menu import MenuAdminViews
 from src.views.cli.components.display import BaseDisplay, DisplayViews
 from src.views.cli.forms.base import BaseForms
+from src.core.exceptions import ModelsError, RequiredDataError, DatabaseSystemError
 
 
 class DatasetsManagement:
@@ -15,7 +16,7 @@ class DatasetsManagement:
         while True:
             ViewHelper.clear_screen()
             DisplayViews.banner()
-            MenuAdminViews.menu_datasets_views()
+            MenuAdminViews.menu_datasets_mgmt()
 
             option = BaseForms.option_forms()
 
@@ -37,19 +38,86 @@ class DatasetsView:
         while True:
             ViewHelper.clear_screen()
             DisplayViews.banner()
-            MenuAdminViews.menu_datasets_rollback()
+            MenuAdminViews.menu_datasets_views()
 
             option = BaseForms.option_forms()
 
             match option:
                 case 1:
-                    pass
+                    try:
+                        data = self.controller.terra.scanner_file_tif()
+                        DisplayViews.show_table(data, title="Scanned Datasets")
+
+                        id_list = []
+                        BaseDisplay.show_message("Enter the ID of the dataset to add (or press Enter to finish):")
+                        while True:
+                            id_tif = BaseForms.id_forms()
+                            if not id_tif:
+                                break
+                            id_list.append(id_tif)
+                    
+                        try:
+                            self.controller.terra.add(data, id_list)
+                            BaseDisplay.show_message("Datasets added successfully!")
+                        except RequiredDataError as e:
+                            BaseDisplay.show_error(f"Error: {e}")
+                    except (ModelsError, FileNotFoundError) as e:
+                        BaseDisplay.show_error(f"{str(e)}")
+
+                    if BaseForms.ask_forms("Do you want to add more datasets?") == "Y":
+                        continue
+
                 case 2:
-                    pass
+                    try:
+                        try:
+                            search_dataset = BaseForms.search_forms()
+                            result = self.controller.terra.search_filename(search_dataset)
+                            DisplayViews.show_table(result, title="Search Results")
+
+                            id_dataset = BaseForms.id_forms()
+                            new_filename = BaseForms.search_forms("New filename")
+                            
+                            try:
+                                if DisplayViews.ask_forms("Are you sure you want to edit this dataset?") == "Y":
+                                    self.controller.terra.edit((id_dataset, new_filename))
+                                    BaseDisplay.show_message("Dataset updated successfully!")
+                            except ModelsError as e:
+                                BaseDisplay.show_error(f"{str(e)}")
+                        except DatabaseSystemError as e:
+                            BaseDisplay.show_error(f"{str(e)}")
+                    except RequiredDataError as e:
+                        BaseDisplay.show_error(f"Error: {e}")
+                    
+                    if DisplayViews.ask_forms("Do you want to edit another dataset?") == "Y":
+                        continue
                 case 3:
-                    pass
+                    try:
+                        result = self.controller.terra.get_all()
+                        DisplayViews.show_table(result, title="All Datasets")
+                    except (RequiredDataError, DatabaseSystemError) as e:
+                        BaseDisplay.show_error(f"{str(e)}")
                 case 4:
-                    break
+                    try:
+                        try:
+                            search_dataset = BaseForms.search_forms()
+                            result = self.controller.search_filename(search_dataset)
+                            DisplayViews.show_table(result, title="Search Results")
+
+                            id_dataset = BaseForms.id_forms()
+                            
+                            try:
+                                if DisplayViews.ask_forms("Are you sure you want to delete this dataset?") == "Y":
+                                    self.controller.delete(id_dataset)
+                                    BaseDisplay.show_message("Dataset deleted successfully!")
+                            except ModelsError as e:
+                                BaseDisplay.show_error(f"{str(e)}")
+                        except DatabaseSystemError as e:
+                            BaseDisplay.show_error(f"{str(e)}")
+                    except RequiredDataError as e:
+                        BaseDisplay.show_error(f"Error: {e}")
+                    
+                    if DisplayViews.ask_forms("Do you want to delete another dataset?") == "Y":
+                        continue
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")
 
@@ -61,8 +129,8 @@ class DatasetsRollback:
     def run(self):
         while True:
             ViewHelper.clear_screen()
-            # DisplayViews.banner()
-            MenuAdminViews.menu()
+            DisplayViews.banner()
+            MenuAdminViews.menu_datasets_rollback()
 
             option = BaseForms.option_forms()
 
@@ -72,8 +140,6 @@ class DatasetsRollback:
                 case 2:
                     pass
                 case 3:
-                    pass
-                case 4:
                     break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")

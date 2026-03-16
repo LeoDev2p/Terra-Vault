@@ -16,6 +16,7 @@ class DashboardAdmin:
         self.user_mgmt = UserManagement(controller)
         self.log_analizer = LogAnalizers(controller)
         self.daatsets_mgmt = DatasetsManagement(controller)
+        self.nuevo = "nuevo"
 
     def run(self):
         while True:
