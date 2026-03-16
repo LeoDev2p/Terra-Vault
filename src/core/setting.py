@@ -14,7 +14,12 @@ MASTER_KEY_LOGS = os.getenv("MASTER_KEY_LOGS")
 
 # path file database
 DB_PATH = ROOT / os.getenv("DB_PATH")
+
+# path file logs
 LOGS_PATH = ROOT / os.getenv("LOGS_DIR")
+
+# path file tiff
+RAW_DATA_PATH = os.getenv("BASE_SAT")
 
 # Settting argon2
 PH = PasswordHasher(

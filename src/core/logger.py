@@ -2,6 +2,7 @@ import logging
 from functools import wraps
 
 from src.core.setting import LOGS_PATH
+from src.core.exceptions import DatabaseLockedError, DatabaseSystemError, ModelsError, EncryptionSystemError
 
 
 def get_logger(type_log, name):
@@ -48,23 +49,28 @@ def auditar(func):
         try:
             resultado = func(*args, **kwargs)
 
-            # SI NO HAY ERROR: Guardamos el éxito (Cifrado)
-            msg_exito = f"ID:{user_id} | Acción:{accion} | STATUS:OK"
-            log_audit_security.info(CipherManager.encrypted(msg_exito))
+            msg_exito = f"ID:{user_id} | Action:{accion} | STATUS:OK"
+            try:
+                log_audit_security.info(CipherManager.encrypted(msg_exito))
+            except EncryptionSystemError as e:
+                log_error.error(f"Encryption error: {str(e)}")
+
             return resultado
 
+        except (DatabaseLockedError, DatabaseSystemError) as e:
+            log_error.error(f"Failure in {accion} (User {user_id}): {str(e)}")
+            raise ModelsError(
+                    "Technical error in the data server. Contact support."
+                )
         except Exception as e:
-            # SI HAY ERROR: ¡AQUÍ CAPTURAMOS EL MENSAJE REAL!
             mensaje_error_real = str(e)  
 
-            # Lo ciframos para el de AUDITORÍA (Nadie lo lee sin la llave)
-            msg_audit = f"ID:{user_id} | Acción:{accion} | ERROR_CAPTURADO: {mensaje_error_real}"
-            log_audit_security.error(CipherManager.encrypted(msg_audit))
+            try:
+                msg_audit = f"ID:{user_id} | Action:{accion} | ERROR_CAPTURED: {mensaje_error_real}"
+                log_audit_security.error(CipherManager.encrypted(msg_audit))
+            except EncryptionSystemError as e:
+                log_error.error(f"Encryption error: {str(e)}")
 
-            # Lo guardamos plano para el de ERRORES (Para que tú lo veas rápido)
-            log_error.error(f"Fallo en {accion} (User {user_id}): {mensaje_error_real}")
-
-            # Re-lanzamos el error para que la vista lo reciba
             raise e
 
     return wrapper

@@ -50,6 +50,9 @@ class DataNotFoundError(BussinesError):
 class UserNotFoundError(DataNotFoundError):
     pass
 
+class NoDatasetsFoundError(DataNotFoundError):
+    pass
+
 # Autenticacion fallas
 class AuthError(BussinesError):
     pass

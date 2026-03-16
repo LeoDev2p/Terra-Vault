@@ -1,9 +1,10 @@
 import re
 from src.services.crypto_service import CipherManager
+from src.utils.helpers import TextHelper
 
 class LogParser:
     @staticmethod
-    def parse_logs(path_log: str, type_logs = "") -> list[dict] | list[None]:
+    def parse_logs(path_log: str, data = "") -> list[dict] | list[None]:
         all_logs = []
         try:
             with open(path_log, "r") as logs:
@@ -15,7 +16,8 @@ class LogParser:
 
                     if match:
                         logs = match.groupdict()
-                        if not type_logs or logs['levelname'] == type_logs:
+
+                        if not data or data in logs['asctime'] or logs['levelname'] == data:
                             logs["message"] = CipherManager.decrypted(logs["message"])
 
                             all_logs.append(logs)

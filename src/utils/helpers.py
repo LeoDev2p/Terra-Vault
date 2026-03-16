@@ -1,5 +1,6 @@
 import time
 from typing import Any
+import re
 
 
 class TextHelper:
@@ -21,6 +22,20 @@ class TextHelper:
             return {k: TextHelper.normalize(v) for k, v in data.items()}
 
         return data
+
+    @staticmethod
+    def normalized_date(date: str):
+        patron = r"^(\d{4}[-/]?(?:0[1-9]|1[0-2])?[-/]?(?:0[1-9]|[12][0-9]|3[01])?)(?:\s[0-9:]+)?$"
+
+        match = re.match(patron, date)
+        if match:
+
+            fecha_sucia = match.group(1)
+
+            new_date = re.sub(r"/", "-", fecha_sucia)
+            return new_date
+        
+        return False
 
 
 class ViewHelper:

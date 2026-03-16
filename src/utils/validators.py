@@ -60,7 +60,7 @@ def validation_data_empty(data: Any) -> Any:
     if isinstance(data, str):
         return bool(data.strip())
 
-    if isinstance(data, (list, tuple, set)):
+    if isinstance(data, (list, tuple, set, dict)):
         if not data:
             return False
 
