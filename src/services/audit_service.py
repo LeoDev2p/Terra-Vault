@@ -1,25 +1,30 @@
-from src.core.session import Session
 from src.core.setting import LOGS_PATH
 from src.utils.log_parser import LogParser
+from src.utils.helpers import TextHelper
 
 
 class AuditService:
-    def __init__(self):
-        self.verification = True if Session.get_role == "admin" else False
-
-    def log_history(self, type_logs = "") -> list[dict] | list[None]:
+    def log_history(self, data = "") -> list[dict] | list:
         dict_logs = {
             1: "INFO", 
             2: "WARNING", 
             3: "CRITICAL"
         }
         try:
-            type_logs = type_logs.strip().upper()
-            if type_logs.isdigit():
-                type_logs = dict_logs[int(type_logs)]
+            data = data.strip().upper()
+            if data.isdigit():
+                try:
+                    data = dict_logs[int(data)]
+                except KeyError as e:
+                    raise e
 
-            if type_logs in dict_logs.values() or type_logs == "":
-                logs = LogParser.parse_logs(LOGS_PATH / "audit-security.log", type_logs)
+            date = TextHelper.normalized_date(data)
+            if date:
+                data = date
+            
+            # si es log o vacio
+            if data in dict_logs.values() or date or data == "":
+                logs = LogParser.parse_logs(LOGS_PATH / "audit-security.log", data)
                 if logs is None:
                     return []
 
@@ -27,5 +32,4 @@ class AuditService:
             
             return []
         except FileNotFoundError as e:
-            return []
-        
+            raise e
