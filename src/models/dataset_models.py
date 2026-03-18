@@ -12,7 +12,7 @@ class DatasetsModels(BaseModels):
             SELECT 
                 id, 
                 name 
-            FROM datsets
+            FROM datasets
             WHERE name = ?
         """
 
@@ -29,19 +29,20 @@ class DatasetsModels(BaseModels):
             WHERE name like ?
         """
 
-        self._execute_query(query, (f"%{filename}%"), is_select=True)
+        return self._execute_query(query, (f"%{filename}%",), is_select=True)
 
     # -------------- insert ----------------------------
-    def insert(self, params: tuple | list[tuple], is_many = False):
+    def insert(self, params: tuple | list[tuple]):
         query = """
-            INSERT INTO datasets (name, size, accesdate, type, bits, scale, anchor, datum, projection, utm_zone, srid, path)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO datasets (name, size, accesdate, type, bits, scale, anchor, GTCitation, srid, path)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
 
-        self._execute_query(query, params, is_many)
+        self._execute_query(query, params, is_many = True)
     
     # -------------- update -----------------------------
     def update(self, params):
+        print(f"Params in model: {params}")
         query = """
             UPDATE datasets
             SET name = ?

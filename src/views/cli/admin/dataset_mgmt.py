@@ -44,80 +44,97 @@ class DatasetsView:
 
             match option:
                 case 1:
-                    try:
-                        data = self.controller.terra.scanner_file_tif()
-                        DisplayViews.show_table(data, title="Scanned Datasets")
-
-                        id_list = []
-                        BaseDisplay.show_message("Enter the ID of the dataset to add (or press Enter to finish):")
-                        while True:
-                            id_tif = BaseForms.id_forms()
-                            if not id_tif:
-                                break
-                            id_list.append(id_tif)
-                    
+                    while True:
                         try:
-                            self.controller.terra.add(data, id_list)
-                            BaseDisplay.show_message("Datasets added successfully!")
-                        except RequiredDataError as e:
-                            BaseDisplay.show_error(f"Error: {e}")
-                    except (ModelsError, FileNotFoundError) as e:
-                        BaseDisplay.show_error(f"{str(e)}")
+                            data = self.controller.terra.scanner_file_tif()
+                            DisplayViews.show_table(data, title="Scanned Datasets")
 
-                    if BaseForms.ask_forms("Do you want to add more datasets?") == "Y":
-                        continue
+                            id_list = []
+                            BaseDisplay.show_message("Enter the ID of the dataset to add (or press Enter to finish):")
+                            while True:
+                                id_tif = BaseForms.id_forms()
+                                if id_tif is None or id_tif < 0:
+                                    break
+                                id_list.append(id_tif)
+                        
+                            try:
+                                self.controller.terra.add(data, id_list)
+                                BaseDisplay.show_message("Datasets added successfully!")
+                            except RequiredDataError as e:
+                                BaseDisplay.show_error(f"Error: {e}")
+                        except (ModelsError, FileNotFoundError) as e:
+                            BaseDisplay.show_error(f"{str(e)}")
+                            if BaseForms.ask_forms("Do you want to try scanning again?") == "Y":
+                                continue
+                        
+                        else:
+                            if BaseForms.ask_forms("Do you want to add more datasets?") == "Y":
+                                continue
+                            else:
+                                break
 
                 case 2:
-                    try:
+                    while True:
                         try:
-                            search_dataset = BaseForms.search_forms()
-                            result = self.controller.terra.search_filename(search_dataset)
-                            DisplayViews.show_table(result, title="Search Results")
-
-                            id_dataset = BaseForms.id_forms()
-                            new_filename = BaseForms.search_forms("New filename")
-                            
                             try:
-                                if DisplayViews.ask_forms("Are you sure you want to edit this dataset?") == "Y":
-                                    self.controller.terra.edit((id_dataset, new_filename))
-                                    BaseDisplay.show_message("Dataset updated successfully!")
-                            except ModelsError as e:
+                                search_dataset = BaseForms.search_forms()
+                                result = self.controller.terra.search_filename(search_dataset)
+                                DisplayViews.show_table(result, title="Search Results")
+
+                                id_dataset = BaseForms.id_forms()
+                                new_filename = BaseForms.search_forms("New filename")
+                                
+                                try:
+                                    if BaseForms.ask_forms("Are you sure you want to edit this dataset?") == "Y":
+                                        self.controller.terra.edit((new_filename, id_dataset))
+                                        BaseDisplay.show_message("Dataset updated successfully!")
+                                except ModelsError as e:
+                                    BaseDisplay.show_error(f"{str(e)}")
+                            except DatabaseSystemError as e:
                                 BaseDisplay.show_error(f"{str(e)}")
-                        except DatabaseSystemError as e:
-                            BaseDisplay.show_error(f"{str(e)}")
-                    except RequiredDataError as e:
-                        BaseDisplay.show_error(f"Error: {e}")
-                    
-                    if DisplayViews.ask_forms("Do you want to edit another dataset?") == "Y":
-                        continue
+                        except RequiredDataError as e:
+                            BaseDisplay.show_error(f"Error: {e}")
+                        
+                        if BaseForms.ask_forms("Do you want to edit another dataset?") == "Y":
+                            continue
+                        else:
+                            break
                 case 3:
                     try:
                         result = self.controller.terra.get_all()
                         DisplayViews.show_table(result, title="All Datasets")
                     except (RequiredDataError, DatabaseSystemError) as e:
                         BaseDisplay.show_error(f"{str(e)}")
-                case 4:
-                    try:
-                        try:
-                            search_dataset = BaseForms.search_forms()
-                            result = self.controller.search_filename(search_dataset)
-                            DisplayViews.show_table(result, title="Search Results")
-
-                            id_dataset = BaseForms.id_forms()
-                            
-                            try:
-                                if DisplayViews.ask_forms("Are you sure you want to delete this dataset?") == "Y":
-                                    self.controller.delete(id_dataset)
-                                    BaseDisplay.show_message("Dataset deleted successfully!")
-                            except ModelsError as e:
-                                BaseDisplay.show_error(f"{str(e)}")
-                        except DatabaseSystemError as e:
-                            BaseDisplay.show_error(f"{str(e)}")
-                    except RequiredDataError as e:
-                        BaseDisplay.show_error(f"Error: {e}")
                     
-                    if DisplayViews.ask_forms("Do you want to delete another dataset?") == "Y":
-                        continue
+                    if BaseForms.ask_forms("Do you want to continue?") == "Y":
+                            continue
+                case 4:
+                    while True:
+                        try:
+                            try:
+                                search_dataset = BaseForms.search_forms()
+                                result = self.controller.terra.search_filename(search_dataset)
+                                DisplayViews.show_table(result, title="Search Results")
+
+                                id_dataset = BaseForms.id_forms()
+                                
+                                try:
+                                    if BaseForms.ask_forms("Are you sure you want to delete this dataset?") == "Y":
+                                        self.controller.terra.delete(id_dataset)
+                                        BaseDisplay.show_message("Dataset deleted successfully!")
+                                except ModelsError as e:
+                                    BaseDisplay.show_error(f"{str(e)}")
+                            except DatabaseSystemError as e:
+                                BaseDisplay.show_error(f"{str(e)}")
+                        except RequiredDataError as e:
+                            BaseDisplay.show_error(f"Error: {e}")
+                        
+                        if BaseForms.ask_forms("Do you want to delete another dataset?") == "Y":
+                            continue
+                        else:
+                            break
+                case 5:
+                    break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")
 

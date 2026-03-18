@@ -8,7 +8,7 @@ class TerraController:
     
     # ----------- get -----------
     def get_all(self) -> list[dict]:
-        return self.service.fecth_all()
+        return self.service.fetch_all()
     
     def search_filename(self, filename: str) -> list[dict]:
         if not validation_data_empty(filename):
@@ -17,9 +17,9 @@ class TerraController:
         return self.service.search_file_name(filename)
     
     # ------------ add ------------------
-    def add(self, params: dict, N_list: str):
+    def add(self, params: list[dict], N_list: list):
         if not validation_data_empty(params):
-            raise RequiredDataError ("All data is required")
+            raise RequiredDataError ("No data is available to add")
 
         if not N_list:
             N_list = None
@@ -41,12 +41,6 @@ class TerraController:
         self.service.remove(id)
     
     # -------------------- control de extraccion de matadatos
-
-    def extract_metadata(self, data: dict, N_tif: list):
-        if not data:
-            raise RequiredDataError("There is no data to ingest.")
-    
-        self.service.extract_tif_metadata (data, N_tif)
     
     def scanner_file_tif(self) -> dict:
         return self.service.scanner_tiff()

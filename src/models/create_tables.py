@@ -56,7 +56,7 @@ class CreateTable(BaseModels):
                 path TEXT NOT NULL,
                 admin_name TEXT,
                 type_operations TEXT,
-                created TEXT NOT NULL
+                created TEXT NOT NULL DEFAULT(CURRENT_DATE)
             );
         """
 
