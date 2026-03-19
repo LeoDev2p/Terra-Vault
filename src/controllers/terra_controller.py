@@ -33,6 +33,12 @@ class TerraController:
     
         self.service.modify(params)
     
+    def restore(self, history_id: int):
+        if not history_id:
+            raise RequiredDataError("History ID is required")
+        
+        self.service.restore_from_history(history_id)
+    
     # ----------------- delete ----------------- 
     def delete(self, id):
         if not id:
@@ -40,7 +46,18 @@ class TerraController:
         
         self.service.remove(id)
     
-    # -------------------- control de extraccion de matadatos
+    # ------------------- scan datasets -----------------
     
     def scanner_file_tif(self) -> dict:
         return self.service.scanner_tiff()
+    
+    # ----------------- rollback datasets -----------------
+
+    def get_all_history(self) -> list[dict]:
+        return self.service.fetch_all_history()
+
+    def search_file_name_history(self, filename: str) -> list[dict]:
+        if not validation_data_empty(filename):
+            raise RequiredDataError("The file name is required")
+        
+        return self.service.search_filename_history(filename)

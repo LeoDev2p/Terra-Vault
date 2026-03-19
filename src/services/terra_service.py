@@ -19,14 +19,10 @@ class TerraService:
                 "id": d[0],
                 "name": d[1], 
                 "size": d[2], 
-                "accesdate": d[3], 
-                "type": d[4], 
-                "bits": d[5], 
-                "scale": d[6], 
-                "anchor": d[7], 
-                "GTCitation": d[8],
-                "srid": d[9], 
-                "path": d[10]
+                "type": d[3],  
+                "scale": d[4], 
+                "GTCitation": d[5],
+                "created": d[6]
             } for d in result
         ]
 
@@ -58,6 +54,16 @@ class TerraService:
         self.models.insert(normalized)
     
     @auditar
+    def restore_from_history(self, history_id: int):
+        old_data = self.models.select_by_id_history(history_id)
+        if not old_data:
+            raise NoDatasetsFoundError(f"No dataset found with ID: {id}")
+    
+
+        normalized = TextHelper.normalize(old_data)
+        self.models.update_from_history(normalized)
+    
+    @auditar
     def modify(self, params: tuple):
         normalized = TextHelper.normalize(params)
         self.models.update(normalized)
@@ -66,40 +72,44 @@ class TerraService:
     def remove(self, id):
         self.models.delete(id)
 
-    # funciones del manejo y logica de extracion de metadatos
 
+    # ----------- Extraccion de metadatos .tif -----------------
     def _extract_tif_metadata(self, data: list[dict], N_tif: list):
-        with ExifToolHelper() as et:
-            params = []
-            for item in data:
-                key = item.get("id")
-                file = item.get("filename")
+        try:
+            with ExifToolHelper() as et:
+                params = []
+                for item in data:
+                    key = item.get("id")
+                    file = item.get("filename")
 
-                if N_tif is None or key in N_tif:
-                    tif = RAW_DATA_PATH + file
+                    if N_tif is None or key in N_tif:
+                        tif = RAW_DATA_PATH + file
 
-                    tgs = ["File:FileName", "File:FileSize", "File:FileAccessDate", "File:FileType", "EXIF:BitsPerSample", "EXIF:PixelScale", "EXIF:ModelTiePoint", "GeoTiff:GTCitation", "GeoTiff:ProjectedCSType", "SourceFile"]
+                        tgs = ["File:FileName", "File:FileSize", "File:FileAccessDate", "File:FileType", "EXIF:BitsPerSample", "EXIF:PixelScale", "EXIF:ModelTiePoint", "GeoTiff:GTCitation", "GeoTiff:ProjectedCSType", "SourceFile"]
 
-                    raw_data = et.get_tags(tif, tgs)[0] 
-                    row = (
-                        raw_data.get("File:FileName"),
-                        raw_data.get("File:FileSize"),
-                        raw_data.get("File:FileAccessDate"),
-                        raw_data.get("File:FileType"),
-                        raw_data.get("EXIF:BitsPerSample"),
-                        raw_data.get("EXIF:PixelScale"),
-                        raw_data.get("EXIF:ModelTiePoint"),
-                        raw_data.get("GeoTiff:GTCitation"),
-                        raw_data.get("GeoTiff:ProjectedCSType"),
-                        raw_data.get("SourceFile")
-                    )
+                        raw_data = et.get_tags(tif, tgs)[0] 
+                        row = (
+                            raw_data.get("File:FileName"),
+                            raw_data.get("File:FileSize"),
+                            raw_data.get("File:FileAccessDate"),
+                            raw_data.get("File:FileType"),
+                            raw_data.get("EXIF:BitsPerSample"),
+                            raw_data.get("EXIF:PixelScale"),
+                            raw_data.get("EXIF:ModelTiePoint"),
+                            raw_data.get("GeoTiff:GTCitation"),
+                            raw_data.get("GeoTiff:ProjectedCSType"),
+                            raw_data.get("SourceFile")
+                        )
 
-                    params.append(row)
+                        params.append(row)
 
-        
-            return params
-        
+            
+                return params
+        except Exception as e:
+            raise e
+            
 
+    @auditar
     def scanner_tiff(self) -> list[dict]:
         path_tif_free = []
         try:
@@ -120,7 +130,42 @@ class TerraService:
 
                 
         return path_tif_free if path_tif_free else []
+    
 
-# GeoTiff:GTCitation: WGS 84 / UTM zone 18N
+    # ------------------------ History Datasets ------------------
+    @auditar
+    def fetch_all_history(self) -> list[dict]:
+        result = self.models.select_all_history()
+        if not result:
+            raise NoDatasetsFoundError("The dataset history is empty. No geospatial assets have been ingested into the system yet.")
         
+        data = [
+            {
+                "id": d[0],
+                "name": d[1], 
+                "size": d[2],  
+                "type": d[3],  
+                "deleted_at": d[4]
+            } for d in result
+        ]
+        
+        return data
+
+    @auditar
+    def search_filename_history(self, filename: str) -> list[dict]:
+        result = self.models.search_by_filename_history(filename)
+        if not result:
+            raise NoDatasetsFoundError(f"No datasets found matching the filename: {filename}")
+        
+        data = [
+            {
+                "id": d[0],
+                "name": d[1], 
+                "size": d[2], 
+                "type": d[3],  
+                "deleted_at": d[4]
+            } for d in result
+        ]
+        
+        return data
         

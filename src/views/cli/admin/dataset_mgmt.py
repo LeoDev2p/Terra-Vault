@@ -153,9 +153,37 @@ class DatasetsRollback:
 
             match option:
                 case 1:
-                    pass
+                    try:
+                        result = self.controller.terra.get_all_history()
+                        DisplayViews.show_table(result, title="Datasets History")
+                    except (RequiredDataError, ModelsError) as e:
+                        BaseDisplay.show_error(f"{str(e)}")
+                    
+                    if BaseForms.ask_forms("Do you want to continue?") == "Y":
+                            continue
+                    else:
+                        pass
                 case 2:
-                    pass
+                    try:
+                        search_dataset = BaseForms.search_forms()
+                        result = self.controller.terra.search_file_name_history(search_dataset)
+                        DisplayViews.show_table(result, title="Search Results")
+
+                        id_history = BaseForms.id_forms()
+
+                        try:
+                            if BaseForms.ask_forms("Are you sure you want to restore this dataset?") == "Y":
+                                self.controller.terra.restore(id_history)
+                                BaseDisplay.show_message("Dataset restored successfully!")
+                        except ModelsError as e:
+                            BaseDisplay.show_error(f"{str(e)}")
+                    except (RequiredDataError, ModelsError) as e:
+                        BaseDisplay.show_error(f"{str(e)}")
+                    
+                    if BaseForms.ask_forms("Do you want to restore another dataset?") == "Y":
+                            continue
+                    else:
+                        pass
                 case 3:
                     break
                 case _:
