@@ -4,7 +4,16 @@ from src.models.base import BaseModels
 class UserModels(BaseModels):
     # ---------- select ------------
     def all_users(self) -> list[tuple]:
-        query = "SELECT * FROM users"
+        query = """
+            SELECT
+                id,
+                username,
+                email,
+                role,
+                status,
+                created
+            FROM users
+        """
 
         return self._execute_query(query, is_select=True)
 
@@ -12,6 +21,21 @@ class UserModels(BaseModels):
         query = "SELECT * FROM users WHERE email = ?"
 
         return self._execute_query(query, (email,), is_select=True, single=True)
+
+    def search_users(self, keyword: str) -> list[tuple]:
+        query = """
+            SELECT
+                id,
+                username,
+                email,
+                role,
+                status,
+                created
+            FROM users
+            WHERE username LIKE ?
+        """
+
+        return self._execute_query(query, (f"%{keyword}%",), is_select=True)
 
     # ----------- insert -----------
 
@@ -25,7 +49,7 @@ class UserModels(BaseModels):
 
     # ---------- update --------------
 
-    def update(self, id_user, **kwargs):
+    def update(self, id_user: int, **kwargs):
         ALLOWED_COLUMNS = {
             "username",
             "email",
@@ -53,7 +77,7 @@ class UserModels(BaseModels):
 
     # ----------- delete --------------
 
-    def delete(self, id_user):
+    def delete(self, id_user: int):
         query = "DELETE FROM users WHERE id = ?"
 
-        self._execute_query(query, (id_user))
+        self._execute_query(query, (id_user,))
