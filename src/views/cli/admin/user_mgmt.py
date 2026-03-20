@@ -5,6 +5,7 @@ from src.views.cli.components.display import BaseDisplay, DisplayViews
 from src.views.cli.forms.base import BaseForms
 from src.views.cli.forms.user import UserForms
 from src.core.exceptions import RequiredDataError, ModelsError
+import time
 
 
 class UserManagement:
@@ -36,7 +37,7 @@ class UserManagement:
                         if BaseForms.ask_forms("Do you want to register another user?") != "Y":
                             break
                 case 2:
-                    pass
+                    self.edit_user()
                 case 3:
                     try:
                         users = self.controller.user.get_all_users()
@@ -65,10 +66,62 @@ class UserManagement:
                         BaseDisplay.show_message(f"Error: {e}")
                     except ModelsError as e:
                         BaseDisplay.show_message(f"Error searching users: {e}")
+                    
+                    if BaseForms.ask_forms("Do you want to update another user?") == "Y":
+                        continue
                 case 5:
                     break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")
+                    time.sleep(2.5)
     
+
     def edit_user(self):
-        pass
+        while True:
+            ViewHelper.clear_screen()
+            DisplayViews.banner()
+            MenuAdminViews.menu_edit_user()
+
+            option = BaseForms.option_forms()
+            BaseDisplay.show_message("\n")
+
+            match option:
+                case 1:
+                    self.edit(type_edit="username")
+                case 2:
+                    self.edit(type_edit="email")
+                case 3:
+                    self.edit(type_edit="password")
+                case 4:
+                    self.edit(type_edit="role")
+                case 5:
+                    break
+                case _:
+                    BaseDisplay.show_message("Invalid option. Please try again.")
+                    time.sleep(2.5)
+
+    def edit(self, type_edit=""):
+        while True:
+            try:
+                search_user = BaseForms.search_forms(f"Search user")
+                results = self.controller.user.search_users(search_user)
+                DisplayViews.show_table(results)
+
+                id_user = BaseForms.id_forms()
+                value = UserForms.edit_user(f"{type_edit}")
+                try:
+                    if BaseForms.ask_forms(f"Do you want to edit your {type_edit}?") == 'Y':
+                        self.controller.user.edit_user(id_user, value)
+                        BaseDisplay.show_message(f"{type_edit} successfully updated")
+                    else:
+                        BaseDisplay.show_message(f"{type_edit} updated cancelled.")
+                        break
+                except RequiredDataError as e:
+                    BaseDisplay.show_error(f"Error: {e}")
+                except ModelsError as e:
+                    BaseDisplay.show_error(f"Database Error: Could not update {type_edit}. {e}")
+            except ModelsError as e:
+                BaseDisplay.show_error(f"Error searching users: {e}")
+                        
+            if BaseForms.ask_forms("Do you want to update another user?") != "Y":
+                 break
