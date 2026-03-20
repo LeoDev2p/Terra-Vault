@@ -9,6 +9,9 @@ from src.controllers.bundle import BundleController
 from src.controllers.terra_controller import TerraController
 from src.models.dataset_models import DatasetsModels
 from src.services.terra_service import TerraService
+from src.services.user_service import UserService
+from src.controllers.user_controller import UserController
+from src.services.bundle import BundleService
 
 class Main:
     def __init__(self, view):
@@ -24,16 +27,19 @@ if __name__ == "__main__":
     datasets_models = DatasetsModels()
 
     # services
-    hash_service = HashService()
-    auth_service = AuthService(model=user_model, hash=hash_service)
-    audit_service = AuditService()
-    terra_service = TerraService(models=datasets_models)
+    service = BundleService(
+        auth=AuthService(model=user_model, hash=HashService()),
+        user=UserService(models=user_model, hash=HashService()),
+        audit=AuditService(),
+        terra=TerraService(models=datasets_models)
+    )
 
     # controllers
     controller = BundleController(
-        auth=AuthController(auth_service), 
-        audit=AuditController(audit_service),
-        terra=TerraController(service=terra_service)
+        auth=AuthController(service.auth), 
+        user=UserController(service.user),
+        audit=AuditController(service.audit),
+        terra=TerraController(service.terra)
     )
 
     # views
