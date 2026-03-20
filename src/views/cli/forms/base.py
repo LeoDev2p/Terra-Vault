@@ -43,7 +43,7 @@ class BaseForms:
     def search_forms(title_name="Search"):
         try:
             title = console.input(
-                f"\n[bold bright_black]\[{title_name}]: [/bold bright_black]"
+                f"[bold bright_black]\[{title_name}]: [/bold bright_black]"
             )
             return title
         except ValueError as e:

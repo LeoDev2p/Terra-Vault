@@ -8,6 +8,7 @@ from src.views.cli.admin.user_mgmt import UserManagement
 from src.views.cli.components.admin_menu import MenuAdminViews
 from src.views.cli.components.display import BaseDisplay, DisplayViews
 from src.views.cli.forms.base import BaseForms
+from src.views.cli.user.profile_view import Profile
 
 
 class DashboardAdmin:
@@ -16,7 +17,7 @@ class DashboardAdmin:
         self.user_mgmt = UserManagement(controller)
         self.log_analizer = LogAnalizers(controller)
         self.daatsets_mgmt = DatasetsManagement(controller)
-        self.nuevo = "nuevo"
+        self.profile = Profile(controller)
 
     def run(self):
         while True:
@@ -34,9 +35,12 @@ class DashboardAdmin:
                 case 3:
                     self.daatsets_mgmt.run()
                 case 4:
+                    self.profile.run()
+                case 5:
                     BaseDisplay.show_message("Closing session ....")
                     time.sleep(0.5)
                     Session.end()
                     break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")
+                    time.sleep(2.5)

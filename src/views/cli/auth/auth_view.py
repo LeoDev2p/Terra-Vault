@@ -16,7 +16,7 @@ from src.utils.helpers import ViewHelper
 from src.views.cli.admin.admin_dashboard import DashboardAdmin
 from src.views.cli.components.auth_menu import AuthMenus
 from src.views.cli.components.display import BaseDisplay, DisplayViews
-from src.views.cli.forms.auth import AuthForms
+from src.views.cli.forms.user import UserForms
 from src.views.cli.forms.base import BaseForms
 
 console = Console()
@@ -37,7 +37,7 @@ class AuthViews:
             BaseDisplay.show_message("\n")
             match option:
                 case 1:
-                    email, password = AuthForms.login()
+                    email, password = UserForms.login()
                     try:
                         if self.controller.auth.login(email, password):
                             ViewHelper.progress_bar()
@@ -69,9 +69,9 @@ class AuthViews:
                         if BaseForms.ask_forms() == "Y":
                             continue
                 case 2:
-                    data = AuthForms.register()
+                    data = UserForms.register()
                     try:
-                        if self.controller.auth.register(data):
+                        if self.controller.user.register_user(data):
                             BaseDisplay.show_message("Registration successful!")
                         else:
                             BaseDisplay.show_error(

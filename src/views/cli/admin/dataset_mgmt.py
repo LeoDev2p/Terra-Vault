@@ -4,6 +4,7 @@ from src.views.cli.components.admin_menu import MenuAdminViews
 from src.views.cli.components.display import BaseDisplay, DisplayViews
 from src.views.cli.forms.base import BaseForms
 from src.core.exceptions import ModelsError, RequiredDataError, DatabaseSystemError
+import time
 
 
 class DatasetsManagement:
@@ -25,10 +26,11 @@ class DatasetsManagement:
                     self.datasets_views.run()
                 case 2:
                     self.datasets_rollback.run()
-                case 4:
+                case 3:
                     break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")
+                    time.sleep(2.5)
 
 class DatasetsView:
     def __init__(self, controller):
@@ -64,8 +66,8 @@ class DatasetsView:
                                 BaseDisplay.show_error(f"Error: {e}")
                         except (ModelsError, FileNotFoundError) as e:
                             BaseDisplay.show_error(f"{str(e)}")
-                            if BaseForms.ask_forms("Do you want to try scanning again?") == "Y":
-                                continue
+                            if BaseForms.ask_forms("Do you want to try scanning again?") != "Y":
+                                break
                         
                         else:
                             if BaseForms.ask_forms("Do you want to add more datasets?") == "Y":
@@ -95,10 +97,9 @@ class DatasetsView:
                         except RequiredDataError as e:
                             BaseDisplay.show_error(f"Error: {e}")
                         
-                        if BaseForms.ask_forms("Do you want to edit another dataset?") == "Y":
-                            continue
-                        else:
+                        if BaseForms.ask_forms("Do you want to edit another dataset?") != "Y":
                             break
+                        
                 case 3:
                     try:
                         result = self.controller.terra.get_all()
@@ -129,14 +130,13 @@ class DatasetsView:
                         except RequiredDataError as e:
                             BaseDisplay.show_error(f"Error: {e}")
                         
-                        if BaseForms.ask_forms("Do you want to delete another dataset?") == "Y":
-                            continue
-                        else:
+                        if BaseForms.ask_forms("Do you want to delete another dataset?") != "Y":
                             break
                 case 5:
                     break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")
+                    time.sleep(2.5)
 
 
 class DatasetsRollback:
@@ -188,3 +188,4 @@ class DatasetsRollback:
                     break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")
+                    time.sleep(2.5)

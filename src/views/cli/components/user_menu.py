@@ -37,6 +37,6 @@ class MenuUserViews:
         )
         console.print(f"{margin}[bold sky_blue3][1][/bold sky_blue3] Edit username")
         console.print(f"{margin}[bold sky_blue3][2][/bold sky_blue3] Edit password")
-        console.print(f"{margin}[bold grey50][3] Logout[/bold grey50]")
+        console.print(f"{margin}[bold grey50][3] back[/bold grey50]")
         console.print("\n")
 

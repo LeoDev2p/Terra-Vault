@@ -11,10 +11,9 @@ class MenuAdminViews:
         console.print(f"{margin}[bold sky_blue3][1][/bold sky_blue3] User Management")
         console.print(f"{margin}[bold sky_blue3][2][/bold sky_blue3] Log Analyzer")
         console.print(f"{margin}[bold sky_blue3][3][/bold sky_blue3] Datasets Management")
-        console.print(f"{margin}[bold grey50][4] Logout[/bold grey50]")
+        console.print(f"{margin}[bold sky_blue3][4][/bold sky_blue3] My Profile")
+        console.print(f"{margin}[bold grey50][5] Logout[/bold grey50]")
         console.print("\n")
-
-        #        console.print("[bold sky_blue3][3][/bold sky_blue3] Datasets Rollback")
     
     @staticmethod
     def menu_user_mgmt():
@@ -25,6 +24,18 @@ class MenuAdminViews:
         console.print(f"{margin}[bold sky_blue3][2][/bold sky_blue3] Edit Users")
         console.print(f"{margin}[bold sky_blue3][3][/bold sky_blue3] View Users")
         console.print(f"{margin}[bold sky_blue3][4][/bold sky_blue3] Delete Users")
+        console.print(f"{margin}[bold grey50][5] Back[/bold grey50]")
+        console.print("\n")
+    
+    @staticmethod
+    def menu_edit_user():
+        console.print("\n")
+        margin = " "*10
+        console.print(f"{margin}[bold sky_blue3]────────────── EDIT USER ──────────────[/bold sky_blue3]")
+        console.print(f"{margin}[bold sky_blue3][1][/bold sky_blue3] Username")
+        console.print(f"{margin}[bold sky_blue3][2][/bold sky_blue3] Email")
+        console.print(f"{margin}[bold sky_blue3][3][/bold sky_blue3] Password")
+        console.print(f"{margin}[bold sky_blue3][4][/bold sky_blue3] Rol")
         console.print(f"{margin}[bold grey50][5] Back[/bold grey50]")
         console.print("\n")
     
