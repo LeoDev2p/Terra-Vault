@@ -65,8 +65,12 @@ class UserService:
             raise e
     
     @auditar
-    def modify_user(self, id_user: int, value):
-        self.models.update(id_user, value)
+    def modify_user(self, id_user: int, params: dict):
+        if params.get('password', False):
+            password_hash = self.hash.hash_password(params.get("password", 0))
+            params['password'] = password_hash
+        
+        self.models.update(id_user, **params)
     
     @auditar
     def delete_user(self, id_user: int):

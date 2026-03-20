@@ -27,11 +27,14 @@ class UserController:
         
         return self.service.create_user(params)
 
-    def edit_user(self, id_user: int, value):
+    def edit_user(self, id_user: int, params: dict):
         if not id_user:
             raise RequiredDataError("User ID is required")
+
+        if not validation_data_empty(params):
+            raise RequiredDataError("No data is available to update")
         
-        self.service.modify_user(id_user, value)
+        self.service.modify_user(id_user, params)
     
     def delete_user(self, id_user: int):
         if not id_user:

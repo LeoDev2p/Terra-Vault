@@ -72,7 +72,6 @@ class UserModels(BaseModels):
             SET {set_query}
             WHERE id = ?
         """
-
         self._execute_query(query, params)
 
     # ----------- delete --------------

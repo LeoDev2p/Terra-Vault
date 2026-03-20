@@ -164,45 +164,6 @@ class AuthService:
             self.log_error.error(f"General Database Error: {str(e)}")
             raise ModelsError("Technical error in the data server. Contact support.")
 
-    def register(self, params: dict) -> bool:
-        """username, email, passsword"""
-        try:
-            password = params.pop("password")
-            password_hash = self.hash.hash_password(password)
-            normalize_params = TextHelper.normalize(params)
-            try:
-                user = self.model.exists_user(normalize_params["email"])
-                if user:
-                    raise UserExistsError("A user with this email already exists.")
-
-                role = "admin" if not self.model.all_users() else "user"
-
-                new_params = list(normalize_params.values())
-                new_params.insert(2, password_hash)
-                new_params.append(role)
-
-                self.model.insert(new_params)
-            except (DatabaseLockedError, DatabaseSystemError) as e:
-                self.log_error.error(str(e))
-                raise ModelsError(
-                    "Technical error in the data server. Contact support."
-                )
-        except CreateHashError as e:
-            try:
-                msg = CipherManager.encrypted(str(e))
-                self.log_audit_security.warning(msg)
-                raise e
-            except EncryptionSystemError as decrypt_error:
-                self.log_error.error(f"Encryption error: {str(decrypt_error)}")
-
-        else:
-            try:
-                msg = CipherManager.encrypted("Register user successfully")
-                self.log_audit_security.info(msg)
-                return True
-            except EncryptionSystemError as e:
-                self.log_error.error(f"Encryption error: {str(e)}")
-
     def logout(self):
         try:
             self.model.update(Session.get_user_id(), {"status": 0})
