@@ -12,7 +12,7 @@ class MenuUserViews:
             f"{margin}[bold sky_blue3]────────────── DASHBOARD USER ──────────────[/bold sky_blue3]"
         )
         console.print(f"{margin}[bold sky_blue3][1][/bold sky_blue3] Datasets User")
-        console.print(f"{margin}[blod sky_blue3][2][/bold sky_blue3] Profile")
+        console.print(f"{margin}[bold sky_blue3][2][/bold sky_blue3] Profile")
         console.print(f"{margin}[bold sky_blue3][3][/bold sky_blue3] Logout")
         console.print("\n")
 
@@ -24,7 +24,7 @@ class MenuUserViews:
             "[bold sky_blue3]────────────── DATASETS USER ──────────────[/bold sky_blue3]"
         )
         console.print(f"{margin}[bold sky_blue3][1][/bold sky_blue3] Create Datasets")
-        console.print(f"{margin}[blod sky_blue3][2][/bold sky_blue3] Views Datasets")
+        console.print(f"{margin}[bold sky_blue3][2][/bold sky_blue3] Views Datasets")
         console.print(f"{margin}[bold sky_blue3][3][/bold sky_blue3] Back")
         console.print("\n")
 

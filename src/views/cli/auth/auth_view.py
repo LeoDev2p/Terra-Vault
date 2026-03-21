@@ -14,6 +14,7 @@ from src.core.exceptions import (
 from src.core.session import Session
 from src.utils.helpers import ViewHelper
 from src.views.cli.admin.admin_dashboard import DashboardAdmin
+from src.views.cli.user.user_dashboard import DashboardUser
 from src.views.cli.components.auth_menu import AuthMenus
 from src.views.cli.components.display import BaseDisplay, DisplayViews
 from src.views.cli.forms.user import UserForms
@@ -26,6 +27,7 @@ class AuthViews:
     def __init__(self, controller):
         self.controller = controller
         self.admin = DashboardAdmin(controller)
+        self.user = DashboardUser(controller)
 
     def run(self):
         while True:
@@ -49,7 +51,7 @@ class AuthViews:
                             ):
                                 self.admin.run()
                             else:
-                                BaseDisplay.show_message("Welcome, user!")
+                                self.user.run()
 
                         else:
                             BaseDisplay.show_error(
