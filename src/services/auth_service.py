@@ -166,7 +166,8 @@ class AuthService:
 
     def logout(self):
         try:
-            self.model.update(Session.get_user_id(), {"status": 0})
+            params = {"status": 0}
+            self.model.update(Session.get_user_id(), **params)
 
             try:
                 msg = CipherManager.encrypted(
