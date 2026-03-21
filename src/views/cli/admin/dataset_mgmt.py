@@ -3,11 +3,12 @@ from src.utils.helpers import ViewHelper
 from src.views.cli.components.admin_menu import MenuAdminViews
 from src.views.cli.components.display import BaseDisplay, DisplayViews
 from src.views.cli.forms.base import BaseForms
-from src.core.exceptions import ModelsError, RequiredDataError, DatabaseSystemError
+from src.core.exceptions import ModelsError, RequiredDataError, DatabaseSystemError, NoDatasetsFoundError
 import time
 
 
 class DatasetsManagement:
+    """CLI Dashboard for administrators to manage TERRA-SYNC datasets and history."""
     def __init__(self, controller):
         self.controller = controller
         self.datasets_views = DatasetsView(controller)
@@ -33,6 +34,7 @@ class DatasetsManagement:
                     time.sleep(2.5)
 
 class DatasetsView:
+    """CLI view sub-menu for geospatial dataset operations (scan, search, edit, delete)."""
     def __init__(self, controller):
         self.controller = controller
 
@@ -92,7 +94,7 @@ class DatasetsView:
                                         BaseDisplay.show_message("Dataset updated successfully!")
                                 except ModelsError as e:
                                     BaseDisplay.show_error(f"{str(e)}")
-                            except DatabaseSystemError as e:
+                            except (DatabaseSystemError, NoDatasetsFoundError) as e:
                                 BaseDisplay.show_error(f"{str(e)}")
                         except RequiredDataError as e:
                             BaseDisplay.show_error(f"Error: {e}")
@@ -104,11 +106,11 @@ class DatasetsView:
                     try:
                         result = self.controller.terra.get_all()
                         DisplayViews.show_table(result, title="All Datasets")
-                    except (RequiredDataError, DatabaseSystemError) as e:
+                    except (RequiredDataError, DatabaseSystemError, NoDatasetsFoundError) as e:
                         BaseDisplay.show_error(f"{str(e)}")
                     
-                    if BaseForms.ask_forms("Do you want to continue?") == "Y":
-                            continue
+                    BaseForms.ask_forms(question="Press Enter to return to menu")
+
                 case 4:
                     while True:
                         try:
@@ -125,7 +127,7 @@ class DatasetsView:
                                         BaseDisplay.show_message("Dataset deleted successfully!")
                                 except ModelsError as e:
                                     BaseDisplay.show_error(f"{str(e)}")
-                            except DatabaseSystemError as e:
+                            except (DatabaseSystemError, NoDatasetsFoundError) as e:
                                 BaseDisplay.show_error(f"{str(e)}")
                         except RequiredDataError as e:
                             BaseDisplay.show_error(f"Error: {e}")
@@ -140,6 +142,7 @@ class DatasetsView:
 
 
 class DatasetsRollback:
+    """CLI view sub-menu for examining dataset version history and triggering rollbacks."""
     def __init__(self, controller):
         self.controller = controller
 
@@ -156,13 +159,10 @@ class DatasetsRollback:
                     try:
                         result = self.controller.terra.get_all_history()
                         DisplayViews.show_table(result, title="Datasets History")
-                    except (RequiredDataError, ModelsError) as e:
+                    except (RequiredDataError, ModelsError, NoDatasetsFoundError) as e:
                         BaseDisplay.show_error(f"{str(e)}")
                     
-                    if BaseForms.ask_forms("Do you want to continue?") == "Y":
-                            continue
-                    else:
-                        pass
+                    BaseForms.ask_forms(question="Press Enter to return to menu")
                 case 2:
                     try:
                         search_dataset = BaseForms.search_forms()
@@ -177,13 +177,11 @@ class DatasetsRollback:
                                 BaseDisplay.show_message("Dataset restored successfully!")
                         except ModelsError as e:
                             BaseDisplay.show_error(f"{str(e)}")
-                    except (RequiredDataError, ModelsError) as e:
+                    except (RequiredDataError, ModelsError, NoDatasetsFoundError) as e:
                         BaseDisplay.show_error(f"{str(e)}")
                     
-                    if BaseForms.ask_forms("Do you want to restore another dataset?") == "Y":
-                            continue
-                    else:
-                        pass
+                    BaseForms.ask_forms(question="Press Enter to return to menu")
+                    
                 case 3:
                     break
                 case _:

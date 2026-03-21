@@ -1,6 +1,5 @@
 import time
 
-from src.core.session import Session
 from src.utils.helpers import ViewHelper
 from src.views.cli.admin.audit_viewer import LogAnalizers
 from src.views.cli.admin.dataset_mgmt import DatasetsManagement
@@ -39,7 +38,7 @@ class DashboardAdmin:
                 case 5:
                     BaseDisplay.show_message("Closing session ....")
                     time.sleep(0.5)
-                    Session.end()
+                    self.controller.auth.logout()
                     break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")
