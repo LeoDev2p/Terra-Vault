@@ -28,7 +28,7 @@ class Profile:
                     value = UserForms.edit_user("username")
                     try:
                         if BaseForms.ask_forms("Do you want to edit your username?") == 'Y':
-                            self.controller.user.edit_user(Session.get_user_id, value)
+                            self.controller.user.edit_user(Session.get_user_id(), value)
                             BaseDisplay.show_message(f"Username successfully updated")
                         else:
                             BaseDisplay.show_message("Username updated cancelled.")
@@ -40,11 +40,12 @@ class Profile:
                     
                     if BaseForms.ask_forms("Do you want to update another user?") == "Y":
                         continue
+
                 case 2:
                     value = UserForms.edit_user("password")
                     try:
                         if BaseForms.ask_forms("Do you want to edit your password?") == 'Y':
-                            self.controller.user.edit_user(Session.get_user_id, value)
+                            self.controller.user.edit_user(Session.get_user_id(), value)
                             BaseDisplay.show_message(f"Password successfully updated")
                         else:
                             BaseDisplay.show_message("Password updated cancelled.")
@@ -56,6 +57,7 @@ class Profile:
                     
                     if BaseForms.ask_forms("Do you want to update another user?") == "Y":
                         continue
+                    
                 case 3:
                     break
                 case _:

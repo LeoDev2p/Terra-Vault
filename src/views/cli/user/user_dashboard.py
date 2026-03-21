@@ -1,6 +1,5 @@
 import time
 
-from src.core.session import Session
 from src.utils.helpers import ViewHelper
 from src.views.cli.components.display import BaseDisplay, DisplayViews
 from src.views.cli.components.user_menu import MenuUserViews
@@ -22,6 +21,7 @@ class DashboardUser:
             MenuUserViews.menu()
 
             option = BaseForms.option_forms()
+            BaseDisplay.show_message("\n")
 
             match option:
                 case 1:
@@ -31,7 +31,8 @@ class DashboardUser:
                 case 3:
                     BaseDisplay.show_message("Closing session ....")
                     time.sleep(0.5)
-                    Session.end()
+                    self.controller.auth.logout()
                     break
                 case _:
                     BaseDisplay.show_message("Invalid option. Please try again.")
+                    time.sleep(2)
